@@ -40,6 +40,48 @@ g<!DOCTYPE html>
   </header>
 
   <main class="app-shell">
+    <!-- RECUADRO PREVIO: LEER INDICACIONES DE GRABACIÓN -->c
+<style>
+  .abm-video-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(242, 200, 91, 0.12);
+    border: 1px solid rgba(242, 200, 91, 0.55);
+    border-left: 5px solid #f2c85b;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    color: #f4f7fb;
+  }
+  .abm-video-notice__icon {
+    font-size: 20px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .abm-video-notice__title {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f2c85b;
+  }
+  .abm-video-notice__text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+</style>
+
+<div id="abmVideoNotice" class="abm-video-notice" role="note">
+  <span class="abm-video-notice__icon" aria-hidden="true">📋</span>
+  <div>
+    <h3 class="abm-video-notice__title">Lee estas indicaciones antes de grabar el video</h3>
+    <p class="abm-video-notice__text">
+      Revisa los criterios técnicos (extensiones de 165° a 180°, transición menor o igual a 0,35 s y avance mayor o igual a 8%) y el <strong>Protocolo de Grabación Bicanal</strong> (ángulos de cámara, distancia de 2 a 3 m, ropa ajustada y buena iluminación) para evitar oclusiones y errores en la medición.
+    </p>
+  </div>
+</div>
     <!-- GUÍA TÉCNICA DE EJECUCIÓN CORRECTA (CONSENSO BIOMECÁNICO) -->
     <section class="card card--compact">
       <div class="section-heading">
@@ -549,11 +591,16 @@ g<!DOCTYPE html>
 
 <script>
 (() => {
-  const steps = [
+      const steps = [
     {
       selectors: ['#systemStatus', 'header', '.app-header', 'main'],
       title: 'Analizador Cinemático Boxeo 1-2',
       text: 'Evalúa la combinación Jab–Directo con desplazamiento usando procesamiento local en el navegador con MediaPipe. Usa las flechas para recorrer la app.'
+    },
+    {
+      selectors: ['#abmVideoNotice', '.abm-video-notice'],
+      title: 'Antes de grabar: lee las indicaciones',
+      text: 'Revisa los criterios técnicos (165°–180°, transición menor o igual a 0,35 s y avance mayor o igual a 8%) y el protocolo de cámara 1 y cámara 2 para evitar oclusiones.'
     },
     {
       selectors: ['#placeholder1', '#videoFile1', '#placeholder2', '#videoFile2', 'input[type="file"]'],
@@ -576,7 +623,6 @@ g<!DOCTYPE html>
       text: 'Lee la retroalimentación frente al consenso técnico y descarga el reporte estructurado en formato JSON para análisis posterior.'
     }
   ];
-
   const backdrop = document.getElementById('abmTourBackdrop');
   const popover = document.getElementById('abmTourPopover');
   const stepLabel = document.getElementById('abmTourStepLabel');
