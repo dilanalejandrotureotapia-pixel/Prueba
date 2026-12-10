@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+g<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -402,5 +402,306 @@
   </footer>
 
   <script type="module" src="script.js"></script>
+<!-- TOUR INTERACTIVO SPOTLIGHT PARA EVALUACIÓN 3 -->
+<style>
+  .abm-tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.78);
+    backdrop-filter: blur(2px);
+    z-index: 9990;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .abm-tour-backdrop.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .abm-tour-highlight {
+    position: relative !important;
+    z-index: 9995 !important;
+    box-shadow: 0 0 0 4px #62d9c1, 0 0 28px rgba(98, 217, 193, 0.45) !important;
+    border-radius: 14px;
+    transition: box-shadow 0.22s ease;
+  }
+
+  .abm-tour-popover {
+    position: fixed;
+    z-index: 10000;
+    width: min(370px, calc(100vw - 28px));
+    background: #111927;
+    color: #f3f6fb;
+    border: 1px solid rgba(98, 217, 193, 0.35);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    font-family: inherit;
+    display: none;
+  }
+  .abm-tour-popover.is-active {
+    display: block;
+  }
+
+  .abm-tour-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #62d9c1;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .abm-tour-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .abm-tour-text {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+
+  .abm-tour-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .abm-tour-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .abm-tour-btn:active {
+    transform: scale(0.97);
+  }
+  .abm-tour-btn--skip {
+    background: transparent;
+    color: #94a3b8;
+    padding-left: 4px;
+  }
+  .abm-tour-btn--prev {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+  }
+  .abm-tour-btn--next {
+    background: #62d9c1;
+    color: #07131a;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .abm-tour-reopen {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 900;
+    background: #111927;
+    color: #62d9c1;
+    border: 1px solid rgba(98, 217, 193, 0.45);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+</style>
+
+<div id="abmTourBackdrop" class="abm-tour-backdrop" aria-hidden="true"></div>
+
+<div id="abmTourPopover" class="abm-tour-popover" role="dialog" aria-live="polite">
+  <div class="abm-tour-header">
+    <span id="abmTourStepLabel">PASO 1 DE 5</span>
+    <button type="button" id="abmTourCloseX" class="abm-tour-btn abm-tour-btn--skip" title="Cerrar guía">✕</button>
+  </div>
+  <h3 id="abmTourTitle" class="abm-tour-title"></h3>
+  <p id="abmTourText" class="abm-tour-text"></p>
+  <div class="abm-tour-actions">
+    <button type="button" id="abmTourSkip" class="abm-tour-btn abm-tour-btn--skip">Omitir</button>
+    <div style="display:flex; gap:8px;">
+      <button type="button" id="abmTourPrev" class="abm-tour-btn abm-tour-btn--prev">← Atrás</button>
+      <button type="button" id="abmTourNext" class="abm-tour-btn abm-tour-btn--next">
+        <span id="abmTourNextText">Siguiente</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<button type="button" id="abmTourReopen" class="abm-tour-reopen" title="Abrir guía interactiva">
+  ? Guía de uso
+</button>
+
+<script>
+(() => {
+  const steps = [
+    {
+      selectors: ['#systemStatus', 'header', '.app-header', 'main'],
+      title: 'Analizador Cinemático Boxeo 1-2',
+      text: 'Evalúa la combinación Jab–Directo con desplazamiento usando procesamiento local en el navegador con MediaPipe. Usa las flechas para recorrer la app.'
+    },
+    {
+      selectors: ['#placeholder1', '#videoFile1', '#placeholder2', '#videoFile2', 'input[type="file"]'],
+      title: '1. Carga de videos (Cámara 1 y Cámara 2)',
+      text: 'Carga aquí Cámara 1 (plano sagital para ángulos articulares) y Cámara 2 (plano frontal/diagonal para desplazamiento pélvico y estabilidad).'
+    },
+    {
+      selectors: ['#visibilityThreshold', '#stanceSelect', '.speed-btn', '#analyzeButton'],
+      title: '2. Parámetros, velocidad y análisis',
+      text: 'Ajusta el umbral de visibilidad de landmarks, selecciona guardia, usa velocidades (1x, 0.5x, 0.25x) y presiona Analizar para ejecutar el cálculo.'
+    },
+    {
+      selectors: ['#comboChart', '#kpiJabMaxAngle', 'canvas'],
+      title: '3. Curvas cinemáticas y KPIs',
+      text: 'Revisa las curvas del Jab y el Directo, el intervalo/valle de transición (referencia menor o igual a 0,35 s), extensiones y avance pélvico.'
+    },
+    {
+      selectors: ['#consensusFeedbackText', '#exportBtn'],
+      title: '4. Interpretación y exportación JSON',
+      text: 'Lee la retroalimentación frente al consenso técnico y descarga el reporte estructurado en formato JSON para análisis posterior.'
+    }
+  ];
+
+  const backdrop = document.getElementById('abmTourBackdrop');
+  const popover = document.getElementById('abmTourPopover');
+  const stepLabel = document.getElementById('abmTourStepLabel');
+  const titleEl = document.getElementById('abmTourTitle');
+  const textEl = document.getElementById('abmTourText');
+  const prevBtn = document.getElementById('abmTourPrev');
+  const nextBtn = document.getElementById('abmTourNext');
+  const nextTextEl = document.getElementById('abmTourNextText');
+  const skipBtn = document.getElementById('abmTourSkip');
+  const closeXBtn = document.getElementById('abmTourCloseX');
+  const reopenBtn = document.getElementById('abmTourReopen');
+
+  let currentIndex = 0;
+  let highlightedEl = null;
+
+  function findTarget(selectors) {
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        const style = window.getComputedStyle(el);
+        if (style.display !== 'none' && el.getBoundingClientRect().width > 0) {
+          return el.closest('section, .card, .panel') || el;
+        }
+      }
+    }
+    return null;
+  }
+
+  function clearHighlight() {
+    if (highlightedEl) {
+      highlightedEl.classList.remove('abm-tour-highlight');
+      highlightedEl = null;
+    }
+  }
+
+  function positionPopover(targetEl) {
+    const pad = 14;
+    const popRect = popover.getBoundingClientRect();
+    if (!targetEl) {
+      popover.style.top = Math.max(pad, (window.innerHeight - popRect.height) / 2) + 'px';
+      popover.style.left = Math.max(pad, (window.innerWidth - popRect.width) / 2) + 'px';
+      return;
+    }
+
+    const r = targetEl.getBoundingClientRect();
+    let top = r.bottom + 12;
+    if (top + popRect.height > window.innerHeight - pad) {
+      top = r.top - popRect.height - 12;
+    }
+    if (top < pad) {
+      top = Math.max(pad, Math.min(window.innerHeight - popRect.height - pad, r.top + 16));
+    }
+
+    let left = r.left + (r.width - popRect.width) / 2;
+    left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, left));
+
+    popover.style.top = `${top}px`;
+    popover.style.left = `${left}px`;
+  }
+
+  function renderStep(index) {
+    clearHighlight();
+    currentIndex = index;
+    const step = steps[currentIndex];
+    const target = findTarget(step.selectors);
+
+    stepLabel.textContent = `PASO ${currentIndex + 1} DE ${steps.length}`;
+    titleEl.textContent = step.title;
+    textEl.textContent = step.text;
+    prevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+    nextTextEl.textContent = currentIndex === steps.length - 1 ? 'Finalizar' : 'Siguiente';
+
+    backdrop.classList.add('is-active');
+    popover.classList.add('is-active');
+
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('abm-tour-highlight');
+      highlightedEl = target;
+      setTimeout(() => positionPopover(target), 220);
+    } else {
+      positionPopover(null);
+    }
+  }
+
+  function closeTour() {
+    clearHighlight();
+    backdrop.classList.remove('is-active');
+    popover.classList.remove('is-active');
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (currentIndex < steps.length - 1) {
+      renderStep(currentIndex + 1);
+    } else {
+      closeTour();
+    }
+  });
+
+  prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) renderStep(currentIndex - 1);
+  });
+
+  skipBtn.addEventListener('click', closeTour);
+  closeXBtn.addEventListener('click', closeTour);
+  backdrop.addEventListener('click', closeTour);
+  reopenBtn.addEventListener('click', () => renderStep(0));
+
+  window.addEventListener('resize', () => {
+    if (popover.classList.contains('is-active')) {
+      positionPopover(highlightedEl);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!popover.classList.contains('is-active')) return;
+    if (e.key === 'ArrowRight' || e.key === 'Enter') nextBtn.click();
+    if (e.key === 'ArrowLeft') prevBtn.click();
+    if (e.key === 'Escape') closeTour();
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(() => renderStep(0), 250);
+  });
+})();
+</script>
 </body>
 </html>
