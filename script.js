@@ -466,18 +466,105 @@ function syncOverlays() {
   }
 }
 
+let smoothedLandmarks = null;
+
+function smoothAndFilterLandmarks(rawLm, minVis = 0.5, alpha = 0.45) {
+  if (!Array.isArray(rawLm)) return null;
+  if (!smoothedLandmarks || smoothedLandmarks.length !== rawLm.length) {
+    smoothedLandmarks = rawLm.map((pt) => (pt ? { ...pt } : null));
+    return smoothedLandmarks;
+  }
+
+  return rawLm.map((pt, idx) => {
+    const prev = smoothedLandmarks[idx];
+    if (!pt) return prev;
+    const vis = typeof pt.visibility === "number" ? pt.visibility : 1;
+    if (vis < minVis) {
+      return prev;
+    }
+    if (!prev) {
+      smoothedLandmarks[idx] = { ...pt };
+      return smoothedLandmarks[idx];
+    }
+    const nextPt = {
+      ...pt,
+      x: prev.x + (pt.x - prev.x) * alpha,
+      y: prev.y + (pt.y - prev.y) * alpha,
+      visibility: vis
+    };
+    smoothedLandmarks[idx] = nextPt;
+    return nextPt;
+  });
+}
+
 function drawSkeleton(video, canvas, ctx, frame) {
   const rect = video.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  canvas.width = rect.width;
-  canvas.height = rect.height;
+
+  canvas.width = Math.round(rect.width);
+  canvas.height = Math.round(rect.height);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  const lm = frame.landmarks;
-  // Dibujar Jab (Turquesa)
+  const visInput = document.getElementById("visibilityThreshold");
+  const minVis = visInput && !Number.isNaN(parseFloat(visInput.value))
+    ? parseFloat(visInput.value)
+    : 0.5;
+
+  const lm = smoothAndFilterLandmarks(frame.landmarks, minVis, 0.45);
+  if (!lm) return;
+
+  // 1. Brazos: Jab (turquesa) y Directo (dorado)
   drawChain(ctx, canvas, lm[frame.jabIdx.s], lm[frame.jabIdx.e], lm[frame.jabIdx.w], "#62d9c1");
-  // Dibujar Directo (Dorado)
   drawChain(ctx, canvas, lm[frame.crossIdx.s], lm[frame.crossIdx.e], lm[frame.crossIdx.w], "#f2c85b");
+
+  // 2. Línea de hombros (11 y 12) para ver rotación/alineación
+  const shL = lm[11];
+  const shR = lm[12];
+  if (shL && shR) {
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.75)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(shL.x * canvas.width, shL.y * canvas.height);
+    ctx.lineTo(shR.x * canvas.width, shR.y * canvas.height);
+    ctx.stroke();
+  }
+
+  // 3. Línea pélvica (caderas 23 y 24) y centro de gravedad pélvico
+  const hipL = lm[23];
+  const hipR = lm[24];
+  if (hipL && hipR) {
+    const x1 = hipL.x * canvas.width;
+    const y1 = hipL.y * canvas.height;
+    const x2 = hipR.x * canvas.width;
+    const y2 = hipR.y * canvas.height;
+    const midX = (x1 + x2) / 2;
+    const midY = (y1 + y2) / 2;
+
+    ctx.strokeStyle = "#a78bfa";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    [
+      { x: x1, y: y1 },
+      { x: x2, y: y2 }
+    ].forEach((pt) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = "#a78bfa";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(midX, midY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
 }
 
 function drawChain(ctx, canvas, s, e, w, color) {
