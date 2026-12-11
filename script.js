@@ -512,7 +512,7 @@ function drawSkeleton(video, canvas, ctx, frame) {
     ? parseFloat(visInput.value)
     : 0.5;
 
-  const lm = smoothAndFilterLandmarks(frame.landmarks, minVis, 0.45);
+  const lm = smoothAndFilterLandmarks(frame.landmarks, minVis, 0.45, canvas.id || "default");
   if (!lm) return;
 
   // 1. Brazos: Jab (turquesa) y Directo (dorado)
