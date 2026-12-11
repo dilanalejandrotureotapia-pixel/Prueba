@@ -466,35 +466,37 @@ function syncOverlays() {
   }
 }
 
-let smoothedLandmarks = null;
+const smoothStateById = {};
 
-function smoothAndFilterLandmarks(rawLm, minVis = 0.5, alpha = 0.45) {
+function smoothAndFilterLandmarks(rawLm, minVis = 0.5, alpha = 0.45, key = "default") {
   if (!Array.isArray(rawLm)) return null;
-  if (!smoothedLandmarks || smoothedLandmarks.length !== rawLm.length) {
-    smoothedLandmarks = rawLm.map((pt) => (pt ? { ...pt } : null));
-    return smoothedLandmarks;
+  let prevState = smoothStateById[key];
+  if (!prevState || prevState.length !== rawLm.length) {
+    prevState = rawLm.map((pt) => (pt ? { ...pt } : null));
+    smoothStateById[key] = prevState;
+    return prevState;
   }
 
-  return rawLm.map((pt, idx) => {
-    const prev = smoothedLandmarks[idx];
+  const nextState = rawLm.map((pt, idx) => {
+    const prev = prevState[idx];
     if (!pt) return prev;
     const vis = typeof pt.visibility === "number" ? pt.visibility : 1;
     if (vis < minVis) {
       return prev;
     }
     if (!prev) {
-      smoothedLandmarks[idx] = { ...pt };
-      return smoothedLandmarks[idx];
+      return { ...pt };
     }
-    const nextPt = {
+    return {
       ...pt,
       x: prev.x + (pt.x - prev.x) * alpha,
       y: prev.y + (pt.y - prev.y) * alpha,
       visibility: vis
     };
-    smoothedLandmarks[idx] = nextPt;
-    return nextPt;
   });
+
+  smoothStateById[key] = nextState;
+  return nextState;
 }
 
 function drawSkeleton(video, canvas, ctx, frame) {
